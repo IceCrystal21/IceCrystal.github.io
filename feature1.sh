@@ -6,6 +6,7 @@ echo "To continue, please answer the following prompts: "
 echo "Select the target folder to perform file sort: "
 
 response=""
+filetypes=""
 #Selects the folder to perform the sorting inside
 while [[ ! ${response,,} =~ ^(y|yes)$ ]]; do
 
@@ -31,3 +32,6 @@ done
 
 echo "Folder confirmed: ${FOLDER}"
 
+read -r -p "Please enter the file types to be sorted separated by a comma ex '.txt, .pdf, .sh': " filetypes
+IFS=', ' read -r -a array <<< "$filetypes"
+echo "${array[@]}"
