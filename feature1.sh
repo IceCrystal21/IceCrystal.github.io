@@ -11,12 +11,18 @@ tput cup 16 12; echo "Select the target folder to perform file sort: "
 sleep 1
 
 response=""
-filetypes=""
+files=""
+
+filetypes=(.txt, .pdf, .docx, .doc, .rtf, .odt, .md, .html, .css, .js, .jsx, .ts, .tsx, .json, .xml, .csv, .xlsx, .pptx, .zip, .rar, .7z, .exe, .msi, .sh, .bat, .py, .java, .cpp, .c, .cs, .php, .sql, .db, .sqlite, .png, .jpg, .jpeg, .gif, .svg, .webp, .mp3, .wav, .mp4, .mkv, .mov, .iso, .log)
+
+folder=""
+array=""
+
 #Selects the folder to perform the sorting inside
 while [[ ! ${response,,} =~ ^(y|yes)$ ]]; do
     sleep 1
 
-    FOLDER=$(powershell.exe -NoProfile -Command "
+    folder=$(powershell.exe -NoProfile -Command "
     Add-Type -AssemblyName System.Windows.Forms
 
     \$dialog = New-Object System.Windows.Forms.FolderBrowserDialog
@@ -26,27 +32,31 @@ while [[ ! ${response,,} =~ ^(y|yes)$ ]]; do
     }
     " | tr -d '\r')
 
-    if [[ -z "$FOLDER" ]]; then
+    if [[ -z "$folder" ]]; then
         tput cup 17 12 && tput setaf 1; echo "No folder selected. Please try again."
         tput sgr0
         continue
     fi
 
-    tput cup 18 12 && tput setaf 6; echo "Selected folder: ${FOLDER}"
+    tput cup 18 12 && tput setaf 6; echo "Selected folder: ${folder}"
     tput sgr0
     tput cup 19 12; read -r -p "Is this correct? [Y/N]: " response
 
 done
 
+#Selects the file extentions to sort through
+
+tput cup 20 12; echo "Folder confirmed: ${folder}"
+sleep 1
 
 while [[ ! ${files,,} =~ ^(y|yes)$ ]]; do
 
-tput cup 20 12; echo "Folder confirmed: ${FOLDER}"
-sleep 1
-tput cup 21 12; read -r -p "Please enter the file types to be sorted separated by a comma ex '.txt, .pdf, .sh': " filetypes
-IFS=', ' read -r -a array <<< "$filetypes"
+select filetype in "${filetypes[@]}" do;
 
-tput cup 23 12 && tput setaf 6; echo "Files to sort: ${array[@]}"
-tput sgr0
-tput cup 24 12; read -r -p "Is this correct? [Y/N]: " files
+    if [[ -n "$filetype" ]]; then
+        array+=("$filetype")
+    fi
+    
+    read -r -p "Exit? [y/n]: " files;
+    break
 done
