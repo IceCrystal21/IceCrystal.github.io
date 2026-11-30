@@ -1,14 +1,20 @@
 #!/bin/bash
 #Feature1: Display option menu to user to clarify sorting options  By Faraan
 
-echo "Welcome to the file sorter!"
-echo "To continue, please answer the following prompts: "
-echo "Select the target folder to perform file sort: "
+tput clear
+
+tput cup 12 12; echo "Welcome to the file sorter!"
+sleep 1
+tput cup 13 12; echo "To continue, please answer the following prompts: "
+sleep 1
+tput cup 16 12; echo "Select the target folder to perform file sort: "
+sleep 1
 
 response=""
 filetypes=""
 #Selects the folder to perform the sorting inside
 while [[ ! ${response,,} =~ ^(y|yes)$ ]]; do
+    sleep 1
 
     FOLDER=$(powershell.exe -NoProfile -Command "
     Add-Type -AssemblyName System.Windows.Forms
@@ -21,17 +27,26 @@ while [[ ! ${response,,} =~ ^(y|yes)$ ]]; do
     " | tr -d '\r')
 
     if [[ -z "$FOLDER" ]]; then
-        echo "No folder selected. Please try again."
+        tput cup 17 12 && tput setaf 1; echo "No folder selected. Please try again."
+        tput sgr0
         continue
     fi
 
-    echo "Selected folder: ${FOLDER}"
-    read -r -p "Is this correct? [Y/N]: " response
+    tput cup 18 12 && tput setaf 6; echo "Selected folder: ${FOLDER}"
+    tput sgr0
+    tput cup 19 12; read -r -p "Is this correct? [Y/N]: " response
 
 done
 
-echo "Folder confirmed: ${FOLDER}"
 
-read -r -p "Please enter the file types to be sorted separated by a comma ex '.txt, .pdf, .sh': " filetypes
+while [[ ! ${files,,} =~ ^(y|yes)$ ]]; do
+
+tput cup 20 12; echo "Folder confirmed: ${FOLDER}"
+sleep 1
+tput cup 21 12; read -r -p "Please enter the file types to be sorted separated by a comma ex '.txt, .pdf, .sh': " filetypes
 IFS=', ' read -r -a array <<< "$filetypes"
-echo "${array[@]}"
+
+tput cup 23 12 && tput setaf 6; echo "Files to sort: ${array[@]}"
+tput sgr0
+tput cup 24 12; read -r -p "Is this correct? [Y/N]: " files
+done
