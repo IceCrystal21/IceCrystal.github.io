@@ -13,7 +13,7 @@ sleep 1
 response=""
 files=""
 
-filetypes=(.txt, .pdf, .docx, .doc, .rtf, .odt, .md, .html, .css, .js, .jsx, .ts, .tsx, .json, .xml, .csv, .xlsx, .pptx, .zip, .rar, .7z, .exe, .msi, .sh, .bat, .py, .java, .cpp, .c, .cs, .php, .sql, .db, .sqlite, .png, .jpg, .jpeg, .gif, .svg, .webp, .mp3, .wav, .mp4, .mkv, .mov, .iso, .log)
+filetypes=(.txt .pdf .docx .doc .rtf .odt .md .html .css .js .jsx .ts .tsx .json .xml .csv .xlsx .pptx .zip .rar .7z .exe .msi .sh .bat .py .java .cpp .c .cs .php .sql .db .sqlite .png .jpg .jpeg .gif .svg .webp .mp3 .wav .mp4 .mkv .mov .iso .log)
 
 folder=""
 array=""
@@ -49,14 +49,18 @@ done
 tput cup 20 12; echo "Folder confirmed: ${folder}"
 sleep 1
 
+PS3="Select a filetype: "
+
 while [[ ! ${files,,} =~ ^(y|yes)$ ]]; do
 
-select filetype in "${filetypes[@]}" do;
+select filetype in "${filetypes[@]}"; do
 
     if [[ -n "$filetype" ]]; then
         array+=("$filetype")
+        echo "Added "$filetype""
     fi
     
-    read -r -p "Exit? [y/n]: " files;
+    read -r -p "Exit selection? [y/n]: " files;
     break
+    done
 done
