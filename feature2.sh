@@ -1,1 +1,1 @@
-#Create sub folders to deposit sorted file(s) into By Serenity Singh
+#Create summary of sorted files  by Serenity Singh
