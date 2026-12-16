@@ -1,6 +1,6 @@
 #Feature2: Based on selected options, search folder for specified file type(s) and move into sub folder By Faraan
 
-array=()
+array=(${@})
 
 for file in *; do 
     for extention in "${array[@]}"; do
@@ -10,3 +10,5 @@ for file in *; do
 
         done
     done
+
+magenta 30 30 "Done!"
