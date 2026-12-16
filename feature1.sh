@@ -3,26 +3,26 @@
 
 tput clear
 
-tput cup 12 12; echo "Welcome to the file sorter!"
+white 12 12 "Welcome to the file sorter!"
 sleep 1
-tput cup 13 12; echo "To continue, please answer the following prompts: "
+white 13 12 "To continue, please answer the following prompts: "
 sleep 1
-tput cup 16 12; echo "Select the target folder to perform file sort: "
+white 14 12 "Select the target folder to perform file sort: "
 sleep 1
 
 response=""
 files=""
 
-filetypes=(.txt .pdf .docx .doc .rtf .odt .md .html .css .js .jsx .ts .tsx .json .xml .csv .xlsx .pptx .zip .rar .7z .exe .msi .sh .bat .py .java .cpp .c .cs .php .sql .db .sqlite .png .jpg .jpeg .gif .svg .webp .mp3 .wav .mp4 .mkv .mov .iso .log)
+filetypes=()
 
-folder=""
-array=""
+folder1=""
+array1=()
 
 #Selects the folder to perform the sorting inside
 while [[ ! ${response,,} =~ ^(y|yes)$ ]]; do
     sleep 1
 
-    folder=$(powershell.exe -NoProfile -Command "
+    folder1=$(powershell.exe -NoProfile -Command "
     Add-Type -AssemblyName System.Windows.Forms
 
     \$dialog = New-Object System.Windows.Forms.FolderBrowserDialog
@@ -32,35 +32,41 @@ while [[ ! ${response,,} =~ ^(y|yes)$ ]]; do
     }
     " | tr -d '\r')
 
-    if [[ -z "$folder" ]]; then
-        tput cup 17 12 && tput setaf 1; echo "No folder selected. Please try again."
+    if [[ -z "$folder1" ]]; then
+        red 16 12 "No folder selected. Please try again."
         tput sgr0
         continue
     fi
 
-    tput cup 18 12 && tput setaf 6; echo "Selected folder: ${folder}"
-    tput sgr0
+    cyan 17 12 "Selected folder: ${folder1}"
     tput cup 19 12; read -r -p "Is this correct? [Y/N]: " response
 
 done
 
-#Selects the file extentions to sort through
-
-tput cup 20 12; echo "Folder confirmed: ${folder}"
+white 20 12 "Folder confirmed: ${folder1}"
 sleep 1
 
-PS3="Select a filetype: "
+#Selects the file extentions to sort through
+filetypes=($(find "$folder1" -maxdepth 1 -type f | sed -n 's/.*\.//p' | sort -u))
 
-while [[ ! ${files,,} =~ ^(y|yes)$ ]]; do
+tput cup 21 12; read -r -p "Would you like to automatically sort ALL files? [Y/N]:" sort_type
+if [[ ! ${sort_type,,} =~ ^(y|yes)$ ]]; then
 
-select filetype in "${filetypes[@]}"; do
+    PS3="Select a filetype: "
 
-    if [[ -n "$filetype" ]]; then
-        array+=("$filetype")
-        echo "Added "$filetype""
-    fi
-    
-    read -r -p "Exit selection? [y/n]: " files;
-    break
+    while [[ ! ${files,,} =~ ^(y|yes)$ ]]; do
+
+    select filetype in "${filetypes[@]}"; do
+
+        if [[ -n "$filetype" ]]; then
+            array1+=("$filetype")
+            echo "Added "$filetype""
+        fi
+        
+        read -r -p "Exit selection? [y/n]: " files;
+        break
+        done
     done
-done
+else
+    array1=("${filetypes[@]}")
+fi
