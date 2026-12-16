@@ -1,10 +1,10 @@
 #Create sub folders to deposit sorted file(s) into By Serenity Singh
 
-FOLDER="$1"
-EXTENSIONS="$2"
+folder2="$1"
+array2=("${@:2}")
 
-cd "$FOLDER"
+cd "$folder2" || exit 1
 
-for extension in "${EXTENSIONS[@]}"; do
-    mkdir "$extension"
+for extension in "${array2[@]}"; do
+    mkdir -p "$extension"
 done
